@@ -21,6 +21,10 @@ PROBABLE_PROMPTS = {
     "pl": "Prawdopodobnie pyta: {name} - nie ma pewności, powiedz na początku, kogo rozpoznajesz.",
     "en": "The person speaking is probably {name} - not certain, say first who you recognize.",
 }
+UNKNOWN_PROMPTS = {
+    "pl": "Nie wiadomo, kto mówi. Nie używaj imienia rozpoznanego wcześniej.",
+    "en": "You don't know who is speaking. Disregard any earlier speaker name.",
+}
 
 
 def default_prompt(language: str | None) -> str:
@@ -29,6 +33,10 @@ def default_prompt(language: str | None) -> str:
 
 def probable_prompt(language: str | None) -> str:
     return PROBABLE_PROMPTS.get((language or "en").split("-")[0], PROBABLE_PROMPTS["en"])
+
+
+def unknown_prompt(language: str | None) -> str:
+    return UNKNOWN_PROMPTS.get((language or "en").split("-")[0], UNKNOWN_PROMPTS["en"])
 
 
 def prompt_for(stored: str | None, language: str | None) -> str:

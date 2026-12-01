@@ -18,7 +18,15 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SpeakerIdConfigEntry, device_info
 from .api import enrollment_reply
-from .const import CONF_AGENT, CONF_PROMPT, CONF_SET_USER, ENTITY_IDS, probable_prompt, prompt_for
+from .const import (
+    CONF_AGENT,
+    CONF_PROMPT,
+    CONF_SET_USER,
+    ENTITY_IDS,
+    probable_prompt,
+    prompt_for,
+    unknown_prompt,
+)
 from .speaker import CURRENT
 
 
@@ -90,6 +98,9 @@ class SpeakerIdAgent(conversation.ConversationEntity):
             line = probable_prompt(self.hass.config.language).format(
                 name=speaker.probable_name or speaker.probable
             )
+            prompt = f"{prompt}\n{line}" if prompt else line
+        elif speaker is not None:
+            line = unknown_prompt(self.hass.config.language)
             prompt = f"{prompt}\n{line}" if prompt else line
         return await conversation.async_converse(
             self.hass,

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 - 2026-12-05
+
+- No changes in the service; the version follows the integration 0.4.0 (French recording
+  texts, an unknown voice no longer keeps the previous speaker's name). No need to rebuild.
+
 ## 0.3.1 - 2026-11-19
 
 - Installs on Home Assistant OS again: the Dockerfile has a fixed `FROM python:3.12-slim-bookworm`

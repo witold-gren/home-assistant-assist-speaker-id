@@ -354,7 +354,7 @@ async def test_agent_tells_probable_speaker_without_user(
         (
             "pl",
             "Pyta: Jan.",
-            "Nie wiadomo, kto mówi. Nie używaj imienia rozpoznanego wcześniej.",
+            "Nie wiadomo, kto pyta. Nie używaj imienia osoby rozpoznanej wcześniej.",
         ),
     ],
 )

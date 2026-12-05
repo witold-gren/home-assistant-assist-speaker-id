@@ -3,6 +3,20 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 Add-on (service) changes: [speaker_id/CHANGELOG.md](speaker_id/CHANGELOG.md).
 
+## [0.4.0] - 2026-12-05
+
+### Added
+- French texts for the guided recording and the calibration report: a French Home Assistant no
+  longer falls back to English while a satellite records a voiceprint (#4, thanks
+  @kamaradclimber).
+
+### Fixed
+- An unrecognized voice no longer gets the previous speaker's name. When a second person asked
+  in the same conversation and the voice was not recognized, no speaker line was sent, so Home
+  Assistant kept the earlier one and the agent answered with the first person's name. The agent
+  is now told that it does not know who is speaking (#5, #6, thanks @chelming). Typed requests
+  are unchanged.
+
 ## [0.3.1] - 2026-11-19
 
 ### Fixed

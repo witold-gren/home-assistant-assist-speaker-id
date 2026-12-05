@@ -22,7 +22,7 @@ PROBABLE_PROMPTS = {
     "en": "The person speaking is probably {name} - not certain, say first who you recognize.",
 }
 UNKNOWN_PROMPTS = {
-    "pl": "Nie wiadomo, kto mówi. Nie używaj imienia rozpoznanego wcześniej.",
+    "pl": "Nie wiadomo, kto pyta. Nie używaj imienia osoby rozpoznanej wcześniej.",
     "en": "You don't know who is speaking. Disregard any earlier speaker name.",
 }
 

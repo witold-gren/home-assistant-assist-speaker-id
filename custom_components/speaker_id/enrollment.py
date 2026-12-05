@@ -57,8 +57,8 @@ TEXTS = {
     },
     "fr": {
         "title": "Assist Speaker ID : calibrage",
-        "head": "| Personne | Échantillons | Pire propre | Plus proche étranger | Séparables "
-        "| Seuil suggéré |",
+        "head": "| Personne | Échantillons | Propre le plus bas | Autre le plus proche "
+        "| Distinguables | Seuil suggéré |",
         "yes": "oui",
         "no": "**non**",
         "few": "Pas assez d'échantillons",

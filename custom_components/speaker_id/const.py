@@ -15,15 +15,22 @@ DEFAULT_PROBABLE_THRESHOLD = 0.4
 DEFAULT_PORT = 10350
 DEFAULT_API_PORT = 10351
 # line for the agent (LLM) in the HA language; {name} = the speaker's name
-PROMPTS = {"pl": "Pyta: {name}.", "en": "The person speaking is {name}."}
+PROMPTS = {
+    "pl": "Pyta: {name}.",
+    "en": "The person speaking is {name}.",
+    "fr": "La personne qui parle est {name}.",
+}
 # the same for a probable (not certain) speaker
 PROBABLE_PROMPTS = {
     "pl": "Prawdopodobnie pyta: {name} - nie ma pewności, powiedz na początku, kogo rozpoznajesz.",
     "en": "The person speaking is probably {name} - not certain, say first who you recognize.",
+    "fr": "La personne qui parle est probablement {name} - pas certain, dites d'abord qui vous "
+    "reconnaissez.",
 }
 UNKNOWN_PROMPTS = {
     "pl": "Nie wiadomo, kto pyta. Nie używaj imienia osoby rozpoznanej wcześniej.",
     "en": "You don't know who is speaking. Disregard any earlier speaker name.",
+    "fr": "Vous ne savez pas qui parle. Ignorez tout nom de locuteur donné plus tôt.",
 }
 
 

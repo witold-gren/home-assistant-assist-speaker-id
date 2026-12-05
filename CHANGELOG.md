@@ -6,9 +6,10 @@ Add-on (service) changes: [speaker_id/CHANGELOG.md](speaker_id/CHANGELOG.md).
 ## [0.4.0] - 2026-12-05
 
 ### Added
-- French texts for the guided recording and the calibration report: a French Home Assistant no
-  longer falls back to English while a satellite records a voiceprint (#4, thanks
-  @kamaradclimber).
+- **French**: the guided recording and the calibration report speak French (#4, thanks
+  @kamaradclimber), and the integration (setup, options, entities, actions), the add-on options
+  and the speaker lines for the agent are translated too. A test checks that every language has
+  every text.
 
 ### Fixed
 - An unrecognized voice no longer gets the previous speaker's name. When a second person asked

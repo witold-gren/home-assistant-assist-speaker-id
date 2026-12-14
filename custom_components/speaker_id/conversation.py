@@ -8,6 +8,7 @@ the configured agent. A probable speaker (not certain) only gets a "probably Ann
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Literal
 
 from homeassistant.components import conversation
@@ -47,6 +48,8 @@ class SpeakerIdAgent(conversation.ConversationEntity):
         self._attr_unique_id = f"{entry.entry_id}-conversation"
         self.entity_id = ENTITY_IDS["conversation"]  # the same in every HA language
         self._attr_device_info = device_info(entry)
+        # the pipeline's conversation -> the speaker's own one, see async_process
+        self._own_conversations: dict[tuple[str | None, str], str] = {}
 
     @property
     def supported_languages(self) -> list[str] | Literal["*"]:
@@ -86,6 +89,8 @@ class SpeakerIdAgent(conversation.ConversationEntity):
         target = self._target()
         context = user_input.context
         prompt = user_input.extra_system_prompt
+        conversation_id = user_input.conversation_id
+        own_key: tuple[str | None, str] | None = None
         speaker = CURRENT.get()
         if speaker is not None and speaker.speaker:
             template = prompt_for(options.get(CONF_PROMPT), self.hass.config.language)
@@ -93,6 +98,12 @@ class SpeakerIdAgent(conversation.ConversationEntity):
             prompt = f"{prompt}\n{line}" if prompt else line
             if options.get(CONF_SET_USER) and speaker.user_id and not context.user_id:
                 context = Context(user_id=speaker.user_id, parent_id=context.id)
+                # Home Assistant 2026.11+ gives a conversation an owner (the user of its
+                # first input) and raises Unauthorized for anyone else. The pipeline has
+                # already opened this one for the satellite (no user), so the speaker
+                # gets a conversation of their own, remembered for follow-up requests.
+                own_key = (conversation_id, speaker.user_id)
+                conversation_id = self._own_conversations.get(own_key)
         elif speaker is not None and speaker.probable:
             # not certain - the agent is told so, and nothing runs as that person's user
             line = probable_prompt(self.hass.config.language).format(
@@ -102,14 +113,24 @@ class SpeakerIdAgent(conversation.ConversationEntity):
         elif speaker is not None:
             line = unknown_prompt(self.hass.config.language)
             prompt = f"{prompt}\n{line}" if prompt else line
-        return await conversation.async_converse(
+        result = await conversation.async_converse(
             self.hass,
             user_input.text,
-            user_input.conversation_id,
+            conversation_id,
             context,
             language=user_input.language,
             agent_id=target,
             device_id=user_input.device_id,
             satellite_id=user_input.satellite_id,
             extra_system_prompt=prompt,
+        )
+        if own_key is None:
+            return result
+        self._own_conversations.pop(own_key, None)
+        self._own_conversations[own_key] = result.conversation_id
+        while len(self._own_conversations) > 64:
+            self._own_conversations.pop(next(iter(self._own_conversations)))
+        # the pipeline keeps talking about the conversation it started
+        return replace(
+            result, conversation_id=user_input.conversation_id or result.conversation_id
         )

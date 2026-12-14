@@ -3,6 +3,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
 Add-on (service) changes: [speaker_id/CHANGELOG.md](speaker_id/CHANGELOG.md).
 
+## [Unreleased]
+
+### Fixed
+- **"Run requests as the speaker's user" on Home Assistant 2026.11 and newer**: a recognised
+  speaker got the spoken reply "Unauthorized" from any agent. Home Assistant now gives every
+  conversation an owner (the user of its first input) and refuses other users; the voice
+  pipeline opens the conversation for the satellite, without a user. The speaker's request now
+  runs in a conversation of the speaker's own, kept for follow-up questions.
+
 ## [0.4.0] - 2026-12-05
 
 ### Added

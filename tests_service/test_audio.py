@@ -3,8 +3,18 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
-from wyoming_speaker_id.audio import RATE, from_wav, pcm_to_float, speech_only, to_wav, utterance
+from wyoming_speaker_id.audio import (
+    FRAME_SECONDS,
+    RATE,
+    VAD_HANGOVER_FRAMES,
+    from_wav,
+    pcm_to_float,
+    speech_only,
+    to_wav,
+    utterance,
+)
 
 from .conftest import pcm, voice
 
@@ -21,6 +31,27 @@ def test_vad_drops_silence_and_caps_length() -> None:
 
 def test_silence_only_has_no_speech() -> None:
     assert len(speech_only(np.zeros(RATE * 2, dtype=np.float32), 8)) / RATE < 0.5
+
+
+@pytest.mark.parametrize("milliseconds", [0, 29, 30, 60, 300, 329, 330])
+def test_short_silence_has_no_speech(milliseconds: int) -> None:
+    audio = np.zeros(RATE * milliseconds // 1000, dtype=np.float32)
+    assert speech_only(audio, max_seconds=8).size == 0
+
+
+@pytest.mark.parametrize("at_start", [True, False])
+def test_short_clip_keeps_hangover_on_the_correct_side(at_start: bool) -> None:
+    frame = int(RATE * FRAME_SECONDS)
+    audio = np.zeros(10 * frame, dtype=np.float32)
+    keep = (VAD_HANGOVER_FRAMES + 1) * frame
+    if at_start:
+        audio[:frame] = 0.5
+        expected = audio[:keep]
+    else:
+        audio[-frame:] = 0.5
+        expected = audio[-keep:]
+
+    np.testing.assert_array_equal(speech_only(audio, max_seconds=8), expected)
 
 
 def test_stereo_44k_is_mono_16k() -> None:

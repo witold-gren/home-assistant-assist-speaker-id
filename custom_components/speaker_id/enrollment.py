@@ -69,6 +69,23 @@ TEXTS = {
         "empty": "Aucune voix enregistrée. Choisissez une personne et un satellite, puis Démarrer "
         "l'enregistrement.",
     },
+    "de": {
+        "title": "Assist Speaker ID: Kalibrierung",
+        "head": "| Person | Sprachproben | Niedrigster eigener Wert | Höchster fremder Wert "
+        "| Unterscheidbar | Empfohlener Schwellenwert |",
+        "yes": "ja",
+        "no": "**nein**",
+        "few": "zu wenige Sprachproben",
+        "all_separable": "Alle Stimmen lassen sich unterscheiden. Für jedes Stimmprofil lagen "
+        "die Werte der eigenen Sprachproben über denen aller anderen Personen.",
+        "overlap": "Einige Stimmen lassen sich nicht sicher unterscheiden ({names}). "
+        "Nimm für diese Personen weitere Sprachproben auf („Aufnahme starten“) und "
+        "wiederhole die Kalibrierung.",
+        "hint": "Den Schwellenwert kannst du unter Einstellungen → Geräte & Dienste → "
+        "Assist Speaker ID → Konfigurieren einstellen. Mindestabstand: {margin}.",
+        "empty": "Es gibt noch keine Sprachproben. Wähle eine Person und einen Satelliten aus "
+        "und drücke auf „Aufnahme starten“.",
+    },
 }
 
 

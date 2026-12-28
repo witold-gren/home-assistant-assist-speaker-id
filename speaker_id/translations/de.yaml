@@ -1,0 +1,37 @@
+configuration:
+  upstream:
+    name: Server für die Spracherkennung
+    description: >-
+      Wyoming-Server, an den die Audiodaten weitergeleitet werden, z. B.
+      tcp://core-whisper:10300 (Whisper-Add-on) oder tcp://192.168.1.10:10300.
+  threshold:
+    name: Schwellenwert für die Sprechererkennung
+    description: >-
+      Anfangswert für die erforderliche Ähnlichkeit mit einem Stimmprofil (0 bis 1).
+      Spätere Änderungen in den Optionen der Integration unter „Schwellenwerte für die
+      Sprechererkennung“ haben Vorrang.
+  margin:
+    name: Mindestabstand zum zweitbesten Treffer
+    description: >-
+      Um so viel muss der beste Treffer vor dem zweitbesten liegen.
+      Bei geringerem Abstand gilt die Stimme als unbekannt.
+  min_speech:
+    name: Mindestsprechdauer [s]
+    description: Bei kürzerer Sprechdauer gilt die Stimme immer als unbekannt.
+  max_speech:
+    name: Maximale Sprechdauer [s]
+    description: Wie viele Sekunden ab Sprechbeginn für den Stimmenvergleich verwendet werden.
+  threads:
+    name: Threads
+    description: Anzahl der CPU-Threads für das Modell zur Sprechererkennung.
+  model:
+    name: Modell zur Sprechererkennung
+    description: sherpa-onnx-Modelldatei. Leer lassen, um das mitgelieferte CAM++ zu verwenden.
+  api_token:
+    name: API-Token
+    description: >-
+      Wenn du das Feld leer lässt, erzeugt das Add-on ein zufälliges Token und
+      übermittelt es automatisch an die Integration.
+  debug:
+    name: Ausführliches Protokoll
+    description: Protokolliert Zeitmessungen und Ähnlichkeitswerte für jede Äußerung im Add-on.

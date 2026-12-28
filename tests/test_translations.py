@@ -31,7 +31,7 @@ def _flat(tree: dict, prefix: str = "") -> dict[str, str]:
 
 
 def test_languages() -> None:
-    assert LANGUAGES == ["en", "fr", "pl"]
+    assert LANGUAGES == ["de", "en", "fr", "pl"]
 
 
 @pytest.mark.parametrize("language", LANGUAGES)

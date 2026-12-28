@@ -198,21 +198,80 @@ async def test_calibrate_shows_the_result(
     assert "| Anna | 3 |" in note["message"] and "| Jan | 3 |" in note["message"]
     assert "Configure" in note["message"]  # where the threshold is set
     state = hass.states.get(CALIBRATION)
-    assert state.state in ("separable", "overlap")
+    assert state.state == "separable"
+    assert "All voices are separable" in note["message"]
     assert state.attributes["speakers"]["anna_nowak"]["name"] == "Anna"
     assert "suggested_threshold" in state.attributes["speakers"]["jan"]
     # calibrating from the device changes nothing
     assert stack.service.store.speakers["jan"].threshold is None
 
 
+@pytest.mark.parametrize("empty_profile", [False, True])
 async def test_calibrate_without_voices(
-    hass: HomeAssistant, stack: Stack, entry: MockConfigEntry
+    hass: HomeAssistant, stack: Stack, entry: MockConfigEntry, empty_profile: bool
 ) -> None:
+    if empty_profile:
+        stack.service.store.upsert("jan", "Jan", None)
     await _device(hass, entry)
     await _press(hass, CALIBRATE)
     assert hass.states.get(CALIBRATION).state == "no_voices"
     note = persistent_notification._async_get_or_create_notifications(hass)[NOTIFICATION_ID]
     assert "Start recording" in note["message"]
+
+
+@pytest.mark.parametrize("empty_profile", [False, True])
+async def test_calibrate_one_voice(
+    hass: HomeAssistant, stack: Stack, entry: MockConfigEntry, empty_profile: bool
+) -> None:
+    """A second profile without recordings can't provide a comparison either."""
+    stack.enroll("anna", "Anna", 220)
+    if empty_profile:
+        stack.service.store.upsert("jan", "Jan", None)
+    await _device(hass, entry)
+    await _press(hass, CALIBRATE)
+
+    state = hass.states.get(CALIBRATION)
+    assert state.state == "no_comparison"
+    row = state.attributes["speakers"]["anna"]
+    assert row["others_max"] is None and row["separable"] is None
+    assert entry.runtime_data.calibration["report"] == stack.service.store.calibrate()
+    note = persistent_notification._async_get_or_create_notifications(hass)[NOTIFICATION_ID]
+    assert "another person" in note["message"]
+    assert "All voices are separable" not in note["message"]
+    assert f"| {row['own_min']:.2f} | — | — | {row['suggested_threshold']:.2f} |" in note["message"]
+    assert stack.service.store.speakers["anna"].threshold is None
+
+
+@pytest.mark.parametrize("other_voice", [False, True])
+async def test_calibrate_too_few_samples(
+    hass: HomeAssistant, stack: Stack, entry: MockConfigEntry, other_voice: bool
+) -> None:
+    if other_voice:
+        stack.enroll("anna", "Anna", 220)
+    stack.service.store.upsert("jan", "Jan", None)
+    stack.service.store.add_sample("jan", stack.service.embedder.embed(voice(180)), 2.0)
+    await _device(hass, entry)
+    await _press(hass, CALIBRATE)
+
+    assert hass.states.get(CALIBRATION).state == "insufficient_samples"
+    note = persistent_notification._async_get_or_create_notifications(hass)[NOTIFICATION_ID]
+    assert "| Jan | 1 | too few samples |" in note["message"]
+    assert "Record more samples" in note["message"]
+    assert "All voices are separable" not in note["message"]
+
+
+async def test_calibrate_overlap_with_incomplete_profile(
+    hass: HomeAssistant, stack: Stack, entry: MockConfigEntry
+) -> None:
+    stack.enroll("anna", "Anna", 220)
+    stack.enroll("ola", "Ola", 220)
+    stack.service.store.upsert("jan", "Jan", None)
+    await _device(hass, entry)
+    await _press(hass, CALIBRATE)
+
+    assert hass.states.get(CALIBRATION).state == "overlap"
+    note = persistent_notification._async_get_or_create_notifications(hass)[NOTIFICATION_ID]
+    assert "Some voices overlap (Anna, Ola)" in note["message"]
 
 
 def test_calibration_message_in_polish(hass: HomeAssistant) -> None:

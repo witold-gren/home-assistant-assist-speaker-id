@@ -19,6 +19,7 @@ PROMPTS = {
     "pl": "Pyta: {name}.",
     "en": "The person speaking is {name}.",
     "fr": "La personne qui parle est {name}.",
+    "de": "Es spricht {name}.",
 }
 # the same for a probable (not certain) speaker
 PROBABLE_PROMPTS = {
@@ -26,11 +27,14 @@ PROBABLE_PROMPTS = {
     "en": "The person speaking is probably {name} - not certain, say first who you recognize.",
     "fr": "La personne qui parle est probablement {name} - pas certain, dites d'abord qui vous "
     "reconnaissez.",
+    "de": "Vermutlich spricht {name}. Sag zuerst, wen du zu erkennen glaubst, "
+    "und mach deutlich, dass du dir nicht sicher bist.",
 }
 UNKNOWN_PROMPTS = {
     "pl": "Nie wiadomo, kto pyta. Nie używaj imienia osoby rozpoznanej wcześniej.",
     "en": "You don't know who is speaking. Disregard any earlier speaker name.",
     "fr": "Vous ne savez pas qui parle. Ignorez tout nom de locuteur donné plus tôt.",
+    "de": "Du weißt nicht, wer gerade spricht. Ignoriere frühere Angaben dazu, wer spricht.",
 }
 
 

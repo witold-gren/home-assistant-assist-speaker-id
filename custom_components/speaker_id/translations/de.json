@@ -1,0 +1,274 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dienst für Assist Speaker ID",
+        "description": "Der Wyoming-Proxy „wyoming-speaker-id“ leitet Audiodaten an die Spracherkennung (z. B. faster-whisper) weiter und erkennt dabei, wer spricht.",
+        "data": {
+          "host": "Host",
+          "port": "Wyoming-Port",
+          "api_port": "Port der HTTP-API",
+          "api_token": "API-Token (optional)"
+        }
+      },
+      "hassio_confirm": {
+        "title": "Add-on für Assist Speaker ID",
+        "description": "Möchtest du das vom Supervisor erkannte Add-on „Assist Speaker ID“ einrichten?"
+      },
+      "reconfigure": {
+        "title": "Dienst für Assist Speaker ID",
+        "description": "Ändere die Adresse, die Ports oder das API-Token des Dienstes. Die Einstellungen für Personen und den Konversationsagenten bleiben erhalten.",
+        "data": {
+          "host": "Host",
+          "port": "Wyoming-Port",
+          "api_port": "Port der HTTP-API",
+          "api_token": "API-Token (optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Dienst über den Wyoming-Port oder die HTTP-API fehlgeschlagen.",
+      "invalid_auth": "Das API-Token ist ungültig.",
+      "no_asr": "Der Dienst meldet keine Spracherkennung. Ist der Server für die Spracherkennung erreichbar?"
+    },
+    "abort": {
+      "already_configured": "Dieser Dienst ist bereits eingerichtet.",
+      "reconfigure_successful": "Die Einstellungen des Dienstes wurden aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "people": {
+        "title": "Konversationsagent und Personen",
+        "description": "Eingelernte Stimmen (Anzahl der Sprachproben): {speakers}.\n\nOrdne jeder Stimme in den folgenden Feldern eine Person aus Home Assistant zu. Der „Agent mit Sprechererkennung“ leitet Anfragen an den ausgewählten Konversationsagenten weiter. Er ergänzt dessen Systemanweisung um eine Zeile und ersetzt darin {name} durch den Namen der erkannten Person.",
+        "data": {
+          "agent_id": "Konversationsagent für weitergeleitete Anfragen",
+          "prompt": "Zusatz zur Systemanweisung des Konversationsagenten",
+          "set_user": "Anfragen mit dem Home-Assistant-Benutzerkonto der erkannten Person ausführen"
+        },
+        "data_description": {
+          "prompt": "Zum Beispiel „Es spricht {name}.“ Gilt nur für den „Agenten mit Sprechererkennung“.",
+          "set_user": "Für die Anfrage gelten die Berechtigungen des Benutzerkontos, das mit dieser Person verknüpft ist."
+        }
+      },
+      "init": {
+        "title": "Assist Speaker ID",
+        "menu_options": {
+          "people": "Konversationsagent und Personen",
+          "thresholds": "Schwellenwerte für die Sprechererkennung"
+        }
+      },
+      "thresholds": {
+        "title": "Schwellenwerte für die Sprechererkennung",
+        "description": "Der Wert gibt an, wie **ähnlich** eine Stimme einem Stimmprofil ist (0 bis 1, bei der Frage „Wer spricht?“ in Prozent). Eine Person wird erkannt, wenn der Wert ihren **Schwellenwert** erreicht und der **Mindestabstand** zum zweitbesten Treffer eingehalten wird. Ein höherer Schwellenwert führt zu weniger Verwechslungen, aber häufiger zum Ergebnis „unbekannt“. Einzelheiten zur Kalibrierung findest du in der README.\n\nPersonen: Sprachproben (Aufnahmen) · eigener Schwellenwert (— = gemeinsamer Wert)\n{speakers}\n\nLass das Feld einer Person leer, um den gemeinsamen Wert zu verwenden. Bei der Kalibrierung überschreibt „Übernehmen“ die individuellen Schwellenwerte.",
+        "data": {
+          "threshold": "Gemeinsamer Schwellenwert",
+          "margin": "Mindestabstand zum zweitbesten Treffer",
+          "min_speech": "Mindestsprechdauer",
+          "probable_threshold": "Schwellenwert für eine Vermutung"
+        },
+        "data_description": {
+          "threshold": "Gilt für Personen ohne eigenen Schwellenwert. Üblich sind Werte von 0,5 bis 0,7.",
+          "margin": "So weit muss der beste Treffer vor dem zweitbesten liegen (0,05 = 5 Prozentpunkte). Bei ähnlichen Stimmen, etwa von Geschwistern, empfiehlt sich ein größerer Abstand.",
+          "min_speech": "Bei kürzeren Äußerungen reicht die Sprechdauer für die Erkennung nicht aus. Die Stimme gilt immer als unbekannt.",
+          "probable_threshold": "Erreicht eine nicht sicher erkannte Stimme diesen Wert, wird eine Vermutung wie „wahrscheinlich Anna“ ausgegeben (Sensorattribute probable_person und probable_user_id). Assist Router nennt die vermutete Person. Die Anfrage wird dabei nie mit deren Benutzerkonto ausgeführt."
+        }
+      }
+    },
+    "abort": {
+      "thresholds_saved": "Die Einstellungen wurden im Dienst gespeichert und gelten ab der nächsten Äußerung.",
+      "cannot_connect": "Verbindung zum Dienst für Assist Speaker ID fehlgeschlagen."
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Dienst für Assist Speaker ID fehlgeschlagen."
+    }
+  },
+  "entity": {
+    "stt": {
+      "stt": {
+        "name": "Sprache zu Text mit Sprechererkennung"
+      }
+    },
+    "conversation": {
+      "agent": {
+        "name": "Agent mit Sprechererkennung"
+      }
+    },
+    "sensor": {
+      "last_speaker": {
+        "name": "Zuletzt sprechende Person"
+      },
+      "enrollment": {
+        "name": "Aufnahme",
+        "state": {
+          "idle": "Inaktiv",
+          "recording": "Aufnahme läuft"
+        }
+      },
+      "calibration": {
+        "name": "Kalibrierung",
+        "state": {
+          "separable": "Stimmen unterscheidbar",
+          "overlap": "Stimmen nicht sicher unterscheidbar",
+          "no_voices": "Keine Stimmen vorhanden"
+        }
+      }
+    },
+    "select": {
+      "person": {
+        "name": "Person"
+      },
+      "satellite": {
+        "name": "Sprachsatellit"
+      }
+    },
+    "number": {
+      "samples": {
+        "name": "Anzahl der aufzunehmenden Sprachproben"
+      }
+    },
+    "button": {
+      "start_enrollment": {
+        "name": "Aufnahme starten"
+      },
+      "stop_enrollment": {
+        "name": "Aufnahme beenden"
+      },
+      "calibrate": {
+        "name": "Kalibrieren"
+      }
+    }
+  },
+  "services": {
+    "start_enrollment": {
+      "name": "Einlernen starten",
+      "description": "Die nächsten Äußerungen von allen verbundenen Sprachsatelliten werden dieser Person als Sprachproben zugeordnet.",
+      "fields": {
+        "speaker": {
+          "name": "Sprecher-ID",
+          "description": "Erlaubte Zeichen: a–z, 0–9 und Unterstrich."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Anzeigename der Person."
+        },
+        "count": {
+          "name": "Anzahl",
+          "description": "Wie viele Sprachproben aufgenommen werden sollen."
+        },
+        "satellite": {
+          "name": "Sprachsatellit",
+          "description": "Der Satellit fordert dich zu jedem Satz einzeln auf. Du brauchst dabei kein Aktivierungswort. Lässt du das Feld leer, beginne jeden Satz wie gewohnt mit dem Aktivierungswort."
+        }
+      }
+    },
+    "stop_enrollment": {
+      "name": "Einlernen beenden",
+      "description": "Beendet die Aufnahme von Sprachproben."
+    },
+    "add_last_sample": {
+      "name": "Letzte Äußerung hinzufügen",
+      "description": "Fügt dieser Person die letzte Äußerung als Sprachprobe hinzu. Sie darf höchstens 10 Minuten alt sein.",
+      "fields": {
+        "speaker": {
+          "name": "Sprecher-ID",
+          "description": "Kennung der Person."
+        }
+      }
+    },
+    "delete_speaker": {
+      "name": "Stimmprofil löschen",
+      "description": "Entfernt die Person aus der Sprechererkennung und löscht ihr Stimmprofil und ihre Aufnahmen.",
+      "fields": {
+        "speaker": {
+          "name": "Sprecher-ID",
+          "description": "Kennung der Person."
+        }
+      }
+    },
+    "set_speaker": {
+      "name": "Stimmprofil bearbeiten",
+      "description": "Legt ein Stimmprofil an, ändert den Namen oder legt einen individuellen Schwellenwert fest.",
+      "fields": {
+        "speaker": {
+          "name": "Sprecher-ID",
+          "description": "Kennung der Person."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Anzeigename der Person."
+        },
+        "threshold": {
+          "name": "Schwellenwert",
+          "description": "Individueller Schwellenwert für die Kosinusähnlichkeit. Leer lassen, um den gemeinsamen Wert zu verwenden."
+        }
+      }
+    },
+    "list_speakers": {
+      "name": "Stimmprofile auflisten",
+      "description": "Listet die eingelernten Personen und die Anzahl ihrer Sprachproben auf."
+    },
+    "calibrate": {
+      "name": "Kalibrieren",
+      "description": "Vergleicht die Sprachproben jeder Person mit denen aller anderen und schlägt Schwellenwerte vor.",
+      "fields": {
+        "apply": {
+          "name": "Übernehmen",
+          "description": "Speichert die vorgeschlagenen Schwellenwerte."
+        }
+      }
+    },
+    "announce_last": {
+      "name": "Letzte Äußerung als Durchsage wiedergeben",
+      "description": "Spielt die letzte Äußerung als unveränderte Originalaufnahme über die Lautsprecher ab. Standardmäßig auf allen Sprachsatelliten außer den ausgeschlossenen.",
+      "fields": {
+        "satellites": {
+          "name": "Sprachsatelliten",
+          "description": "Leer lassen, um alle Sprachsatelliten zu verwenden, die Durchsagen unterstützen."
+        },
+        "media_players": {
+          "name": "Mediaplayer",
+          "description": "Zusätzliche Wiedergabegeräte, z. B. HomePods über Music Assistant."
+        },
+        "exclude": {
+          "name": "Ausschließen",
+          "description": "Der Sprachsatellit, der die Durchsage aufgenommen hat."
+        },
+        "preannounce": {
+          "name": "Signalton vor der Durchsage",
+          "description": "Spielt vor der Aufnahme einen kurzen Signalton ab."
+        },
+        "prefer_players": {
+          "name": "Mediaplayer bevorzugen",
+          "description": "Verwendet pro Raum einen Mediaplayer, sofern verfügbar, sonst den Sprachsatelliten. Im Raum, aus dem die Durchsage kommt, bleibt es still."
+        },
+        "max_age": {
+          "name": "Maximales Alter der Aufnahme",
+          "description": "Ältere Aufnahmen werden nicht wiedergegeben."
+        }
+      }
+    },
+    "reset_speaker": {
+      "name": "Stimmprofil zurücksetzen",
+      "description": "Löscht alle Sprachproben, Aufnahmen und den individuellen Schwellenwert. Die Person bleibt erhalten und kann ihre Stimme neu einlernen.",
+      "fields": {
+        "speaker": {
+          "name": "Sprecher-ID",
+          "description": "Kennung der Person."
+        }
+      }
+    },
+    "rebuild_voiceprints": {
+      "name": "Stimmprofile neu berechnen",
+      "description": "Berechnet die Stimmmerkmale für jede gespeicherte Aufnahme neu, etwa nach einem Modellwechsel. Sprachproben ohne Aufnahme bleiben unverändert."
+    }
+  },
+  "exceptions": {
+    "choose_person": {
+      "message": "Wähle unter „Person“ aus, wessen Stimme du aufnehmen möchtest."
+    },
+    "choose_satellite": {
+      "message": "Wähle unter „Sprachsatellit“ das Gerät aus, das dich durch die Aufnahme führen soll."
+    }
+  }
+}

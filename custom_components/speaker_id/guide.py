@@ -73,6 +73,19 @@ MESSAGES = {
         "done": "Terminé. Empreinte vocale de {name} : {total} échantillons.",
         "stopped": "J'arrête l'enregistrement. {total} sur {target} enregistrés.",
     },
+    "de": {
+        "start": "Ich erstelle ein Stimmprofil für {name}. Sag etwas, das du mich im Alltag "
+        "fragen würdest. Zum Beispiel: Wie wird morgen das Wetter?",
+        "start_more": "Ich ergänze das Stimmprofil für {name}. Wir haben schon {total} von "
+        "{target} Aufnahmen. Sag jetzt einen ganz normalen Sprachbefehl.",
+        "next": "{total} von {target} aufgenommen. Sag bitte den nächsten Satz.",
+        "sample": "{total} von {target} aufgenommen. Sag bitte den nächsten Satz.",
+        "short": "Das war zu kurz. Sag bitte einen längeren Satz.",
+        "silence": "Ich habe nichts gehört. Sag bitte einen Satz.",
+        "continue": "Sag bitte den nächsten Satz.",
+        "done": "Fertig. Das Stimmprofil für {name} ist bereit. Anzahl der Sprachproben: {total}.",
+        "stopped": "Ich beende die Aufnahme. {total} von {target} Sprachproben gespeichert.",
+    },
 }
 
 

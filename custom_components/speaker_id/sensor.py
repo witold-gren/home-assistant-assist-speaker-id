@@ -15,6 +15,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SpeakerIdConfigEntry, device_info
 from .const import ENTITY_IDS, SIGNAL_CALIBRATION, SIGNAL_ENROLLMENT, SIGNAL_RESULT
+from .enrollment import calibration_state
 from .speaker import SpeakerResult
 
 UNKNOWN = "unknown"
@@ -128,7 +129,7 @@ class CalibrationSensor(DeviceSensor):
 
     key = "calibration"
     signal = SIGNAL_CALIBRATION
-    options_list = ("separable", "overlap", "no_voices")
+    options_list = ("separable", "overlap", "no_voices", "insufficient_samples", "no_comparison")
 
     def _rows(self) -> dict[str, dict[str, Any]]:
         calibration = self._entry.runtime_data.calibration or {}
@@ -138,10 +139,7 @@ class CalibrationSensor(DeviceSensor):
     def native_value(self) -> str | None:
         if self._entry.runtime_data.calibration is None:
             return None
-        rows = [row for row in self._rows().values() if "own_min" in row]
-        if not rows:
-            return "no_voices"
-        return "separable" if all(row.get("separable") for row in rows) else "overlap"
+        return calibration_state(self._rows())
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
@@ -149,10 +147,12 @@ class CalibrationSensor(DeviceSensor):
         if calibration is None:
             return None
         names = calibration.get("names", {})
-        return {
-            "margin": calibration["report"].get("margin"),
-            "speakers": {
-                speaker: {"name": names.get(speaker, speaker), **row}
-                for speaker, row in self._rows().items()
-            },
+        speakers = {
+            speaker: {"name": names.get(speaker, speaker), **row}
+            for speaker, row in self._rows().items()
         }
+        if self.native_value == "no_comparison":
+            for row in speakers.values():
+                if "own_min" in row:
+                    row.update(others_max=None, separable=None)
+        return {"margin": calibration["report"].get("margin"), "speakers": speakers}

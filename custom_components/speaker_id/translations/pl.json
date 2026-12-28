@@ -110,6 +110,8 @@
         "state": {
           "separable": "Głosy rozdzielne",
           "overlap": "Głosy się nakładają",
+          "insufficient_samples": "Za mało próbek",
+          "no_comparison": "Brak drugiego głosu do porównania",
           "no_voices": "Brak głosów"
         }
       }

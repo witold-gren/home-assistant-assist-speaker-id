@@ -286,7 +286,16 @@ zmian, zamiast czytać tekst głosem Pipera.
 osoby. Postęp: czujnik **Nagrywanie**. Liczy się tylko zdanie, w którym Whisper usłyszał słowa –
 cisza i szum pustego pokoju nie trafią do wzorca. Przycisk **Kalibruj** pokazuje wynik kalibracji jako
 powiadomienie (i w czujniku **Kalibracja**) i niczego nie zmienia; próg ustawiasz w konfiguracji
-dodatku. Te same rzeczy robią akcje poniżej, np. w automatyzacjach.
+dodatku.
+
+Gdy nie ma nagrań, czujnik pokazuje `no_voices`. Jeśli tylko jeden głos jest gotowy do kalibracji
+i nie ma próbek innych osób, czujnik pokazuje `no_comparison`. Nadal widać sugerowany próg,
+ale w kolumnach **Najbliższy obcy** i **Rozdzielne** pojawiają się kreski (`null` w atrybutach
+czujnika). Gdy dla któregoś profilu brakuje próbek, czujnik pokazuje `insufficient_samples`.
+Wykryte nakładanie się głosów (`overlap`) ma pierwszeństwo. `separable` oznacza, że udało się
+porównać wszystkie profile i rozróżnić głosy na podstawie zebranych próbek.
+
+Poniższych akcji można też użyć w automatyzacjach.
 
 | Akcja | Co robi |
 |---|---|

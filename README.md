@@ -288,7 +288,15 @@ changes, instead of reading the text with a Piper voice.
 person at once. Progress: the **Recording** sensor. Only a sentence in which Whisper heard words
 counts – silence and the noise of an empty room never become a sample. The **Calibrate** button shows the calibration
 result as a notification (and in the **Calibration** sensor) and changes nothing; set the threshold
-in the integration's options. The actions below do the same, e.g. in automations.
+in the integration's options.
+
+With no recordings the sensor shows `no_voices`. With only one voice ready for calibration
+and no samples from anyone else, it shows `no_comparison`. You still get a suggested threshold,
+but **Closest other** and **Separable** are shown as dashes (`null` in the sensor attributes).
+If a profile needs more samples, the sensor shows `insufficient_samples`. A detected `overlap`
+takes priority. `separable` means all profiles could be compared and their samples separated.
+
+The actions below can also be used in automations.
 
 | Action | What it does |
 |---|---|

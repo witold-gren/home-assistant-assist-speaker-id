@@ -110,6 +110,8 @@
         "state": {
           "separable": "Voices separable",
           "overlap": "Voices overlap",
+          "insufficient_samples": "Too few samples",
+          "no_comparison": "No other voice to compare",
           "no_voices": "No voices"
         }
       }

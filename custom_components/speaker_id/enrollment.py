@@ -32,8 +32,11 @@ TEXTS = {
         "yes": "tak",
         "no": "**nie**",
         "few": "za mało próbek",
-        "all_separable": "Wszystkie głosy są rozdzielne: żadna obca próbka nie zbliżyła się do "
-        "najgorszej własnej.",
+        "insufficient_samples": "Nagraj więcej próbek dla osób, które mają ich za mało, "
+        "i skalibruj jeszcze raz.",
+        "no_comparison": "Nagrano głos tylko jednej osoby. Aby porównać głosy, nagraj próbki "
+        "innej osoby.",
+        "separable": "Wszystkie głosy są rozdzielne w tym zestawie próbek.",
         "overlap": "Niektóre głosy się nakładają ({names}). Nagraj im więcej próbek "
         "(Rozpocznij nagrywanie) i skalibruj jeszcze raz.",
         "hint": "Próg ustawisz w konfiguracji dodatku: Ustawienia → Urządzenia i usługi → "
@@ -47,8 +50,11 @@ TEXTS = {
         "yes": "yes",
         "no": "**no**",
         "few": "too few samples",
-        "all_separable": "All voices are separable: no other person's sample came close to the "
-        "worst own one.",
+        "insufficient_samples": "Record more samples for the people marked “too few samples” "
+        "and calibrate again.",
+        "no_comparison": "Only one voice has been recorded. Record samples from another person "
+        "to compare voices.",
+        "separable": "All voices are separable in this set of samples.",
         "overlap": "Some voices overlap ({names}). Record more samples for them (Start recording) "
         "and calibrate again.",
         "hint": "Set the threshold in the integration's options: Settings → Devices & services → "
@@ -62,7 +68,11 @@ TEXTS = {
         "yes": "oui",
         "no": "**non**",
         "few": "Pas assez d'échantillons",
-        "all_separable": "Toutes les voix sont distinguables.",
+        "insufficient_samples": "Enregistrez plus d'échantillons pour les personnes qui n'en "
+        "ont pas assez, puis relancez le calibrage.",
+        "no_comparison": "Une seule voix a été enregistrée. Pour comparer les voix, enregistrez "
+        "des échantillons d'une autre personne.",
+        "separable": "Toutes les voix sont distinguables dans cet ensemble d'échantillons.",
         "overlap": "Certaines voix sont trop proches ({names}), enregistrez plus d'échantillons.",
         "hint": "Réglez le seuil dans les options de l'intégration : "
         "Paramètres → Appareils et services → Assist Speaker ID → Configurer. Marge : {margin}.",
@@ -179,11 +189,27 @@ def _names(hass: HomeAssistant, entry: SpeakerIdConfigEntry, speakers: list[dict
     return names
 
 
+def calibration_state(speakers: dict[str, dict]) -> str:
+    """Summarize the same evidence for the notification and the sensor."""
+    recorded = [row for row in speakers.values() if row.get("samples")]
+    if not recorded:
+        return "no_voices"
+    # With no other samples the service still suggests a threshold and sets separable=True.
+    if len(recorded) == 1 and "own_min" in recorded[0]:
+        return "no_comparison"
+    if any(row.get("separable") is False for row in recorded):
+        return "overlap"
+    if any("own_min" not in row for row in speakers.values()):
+        return "insufficient_samples"
+    return "separable"
+
+
 def calibration_message(hass: HomeAssistant, report: dict[str, Any], names: dict) -> str:
     """The report as a short table for a notification."""
     text = _texts(hass)
     speakers: dict[str, dict] = report.get("speakers", {})
-    if not speakers:
+    state = calibration_state(speakers)
+    if state == "no_voices":
         return text["empty"]
     rows = [text["head"], "|---|---|---|---|---|---|"]
     overlapping = []
@@ -192,18 +218,18 @@ def calibration_message(hass: HomeAssistant, report: dict[str, Any], names: dict
         if "own_min" not in row:
             rows.append(f"| {name} | {row.get('samples', 0)} | {text['few']} | | | |")
             continue
-        separable = bool(row.get("separable"))
-        if not separable:
-            overlapping.append(name)
+        if state == "no_comparison":
+            comparison = "— | —"
+        else:
+            separable = row["separable"]
+            if not separable:
+                overlapping.append(name)
+            comparison = f"{row['others_max']:.2f} | {text['yes'] if separable else text['no']}"
         rows.append(
-            f"| {name} | {row['samples']} | {row['own_min']:.2f} | {row['others_max']:.2f} "
-            f"| {text['yes'] if separable else text['no']} | {row['suggested_threshold']:.2f} |"
+            f"| {name} | {row['samples']} | {row['own_min']:.2f} | {comparison} "
+            f"| {row['suggested_threshold']:.2f} |"
         )
-    summary = (
-        text["overlap"].format(names=", ".join(overlapping))
-        if overlapping
-        else text["all_separable"]
-    )
+    summary = text[state].format(names=", ".join(overlapping))
     margin = report.get("margin")
     hint = text["hint"].format(margin=f"{margin:.2f}" if isinstance(margin, (int, float)) else "-")
     return "\n".join(rows) + f"\n\n{summary}\n\n{hint}"

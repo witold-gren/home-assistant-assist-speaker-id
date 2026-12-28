@@ -62,8 +62,11 @@ def speech_only(audio: np.ndarray, max_seconds: float) -> np.ndarray:
     noise = float(np.percentile(dbfs, 10))
     voiced = dbfs > max(noise + VAD_ABOVE_NOISE_DB, VAD_FLOOR_DBFS)
     if VAD_HANGOVER_FRAMES:
-        kernel = np.ones(2 * VAD_HANGOVER_FRAMES + 1)
-        voiced = np.convolve(voiced.astype(float), kernel, mode="same") > 0
+        margin = VAD_HANGOVER_FRAMES
+        kernel = np.ones(2 * margin + 1)
+        # "same" returns the longer input's length, even when that's the kernel.
+        expanded = np.convolve(voiced.astype(float), kernel, mode="full")
+        voiced = expanded[margin : margin + count] > 0
     speech = frames[voiced].reshape(-1)
     return speech[: int(max_seconds * RATE)]
 
